@@ -3,7 +3,7 @@
    그림(*.jpg·*.png)·timeline.json·*.mp3 는 한 번 보거나 들은 것을 캐시에서 먼저 꺼낸다.
    <audio> 가 보내는 Range(bytes=...) 요청은 캐시에 담긴 전체 음원에서 잘라 206 Partial Content 로 답해
    인터넷이 없는 차 안에서도 재생·시크가 되게 한다. */
-var CACHE = 'doyun-songs-v1';
+var CACHE = 'doyun-songs-v2';
 var PREFIX = 'doyun-songs-';   /* 같은 오리진(bus3002.github.io)의 다른 앱 캐시(doyun-books-*)는 건드리지 않는다 */
 var CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
