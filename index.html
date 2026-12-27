@@ -1792,5 +1792,13 @@ button:focus-visible { outline: 3px solid var(--amber-deep); outline-offset: 3px
   init();
 })();
 </script>
+<script>
+/* 오프라인에서도 책장이 열리고 들은 동요가 재생되도록 sw.js 를 등록한다 */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
