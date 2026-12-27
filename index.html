@@ -1,0 +1,1796 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>도윤이 동요집</title>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#F0D5A5">
+<meta name="description" content="아기 도윤이와 함께 부르는 동요 뮤비 — 표지를 누르면 노래와 그림이 흐르는 동요 뮤비가 열려요">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="도윤이 동요">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+/*
+  도윤이 동요집 — 아이 방 벽과 나무 선반(도윤이 동화책장)의 연장.
+  색: 등불이 비치는 크림 벽(#FAE9C8 → #F0D5A5 → #DFB884), 허니 오크 선반(#D9A25F → #8C5525), 하늘빛 무명천(#BFDDEE).
+  책장 화면: 서점식 나무 선반 위에 16:9 동요 표지가 앞면 보기로 꽂혀 있고, 표지를 누르면 전체화면 동요 뮤비가 열린다.
+  뮤비 화면: 수채화 장면이 음악에 맞춰 페이드 + 느린 켄번즈로 흐르고, 아래에는 큰 둥근 가사 자막과 조작 단추가 깔린다.
+  가로 화면에서는 16:9 그림이 화면을 거의 채우고, 세로 화면에서는 그림 뒤로 같은 그림을 흐리게 깔아 위아래를 채운다.
+*/
+
+:root {
+  color-scheme: light;
+  --ink: #4A2B10;
+  --ink-soft: #5B3A1B;
+  --ink-faint: #5E3F1F;
+  --cream: #FFF7E8;
+  --cream-2: #FBEED6;
+  --wall-hi: #FAE9C8;
+  --wall-mid: #F0D5A5;
+  --wall-low: #DFB884;
+  --wood-hi: #D9A25F;
+  --wood-mid: #B97B3F;
+  --wood-low: #8C5525;
+  --wood-dark: #6B3F19;
+  --amber: #9A5B22;
+  --amber-deep: #7A4318;
+  --pill-bg: rgba(255, 248, 234, .94);
+  --pill-ink: #4A2D12;
+  --sky: #8FC6E3;
+  --sky-soft: #D8EEF8;
+  --shadow: rgba(74, 40, 8, .32);
+  --font-round: Jua, "BM Jua", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-book: Hahmlet, "Nanum Myeongjo", "Apple SD Gothic Neo", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100svh;
+  background: linear-gradient(180deg, var(--wall-hi) 0%, var(--wall-mid) 46%, var(--wall-low) 100%);
+  color: var(--ink);
+  font-family: "Pretendard", system-ui, -apple-system, sans-serif;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 3px solid var(--amber-deep); outline-offset: 3px; }
+
+/* ---------- 표지 스플래시 ---------- */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(60% 50% at 50% 30%, rgba(255, 246, 214, .95) 0%, rgba(255, 238, 190, .45) 52%, rgba(255, 236, 185, 0) 80%),
+    linear-gradient(180deg, var(--wall-hi) 0%, var(--wall-mid) 48%, var(--wall-low) 100%);
+  transition: opacity .45s ease;
+  cursor: pointer;
+}
+.splash.leaving { opacity: 0; pointer-events: none; }
+.splash-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1svh, 10px);
+  padding: clamp(22px, 4svh, 34px) clamp(26px, 6vw, 52px) clamp(18px, 3.4svh, 28px);
+  border-radius: 30px;
+  background: linear-gradient(180deg, #FFF9EC 0%, var(--cream-2) 100%);
+  box-shadow:
+    inset 0 0 0 3px rgba(217, 162, 95, .55),
+    inset 0 0 0 8px rgba(255, 248, 234, .85),
+    0 22px 44px rgba(74, 40, 8, .32),
+    12px 12px 0 -2px rgba(140, 85, 37, .22);
+  transform: rotate(-1.1deg);
+  animation: splashIn .55s cubic-bezier(.2, 1.35, .4, 1) both;
+  max-width: min(92vw, 460px);
+  text-align: center;
+}
+@keyframes splashIn {
+  0% { opacity: 0; transform: rotate(-4deg) translateY(18px) scale(.9); }
+  100% { opacity: 1; transform: rotate(-1.1deg) translateY(0) scale(1); }
+}
+.splash-icon {
+  width: clamp(104px, 26vw, 156px);
+  height: clamp(104px, 26vw, 156px);
+  border-radius: 24%;
+  box-shadow: 0 10px 22px rgba(74, 40, 8, .3);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.splash-kicker {
+  margin-top: 4px;
+  font-family: var(--font-book);
+  font-size: clamp(13px, 1.8vw, 17px);
+  color: var(--amber-deep);
+}
+.splash-title {
+  font-family: var(--font-round);
+  font-weight: 400;
+  font-size: clamp(36px, 9vw, 62px);
+  line-height: 1.1;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 246, 224, .8);
+}
+.splash-sub {
+  font-family: var(--font-book);
+  font-size: clamp(12px, 1.6vw, 15px);
+  color: var(--ink-soft);
+}
+.splash-tap {
+  margin-top: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(154, 91, 34, .12);
+  font-family: var(--font-book);
+  font-size: clamp(11px, 1.4vw, 13px);
+  color: var(--amber);
+  animation: tapPulse 1.8s ease-in-out infinite;
+}
+@keyframes tapPulse { 50% { opacity: .55; } }
+
+/* ---------- 책장 화면 ---------- */
+
+.shelf-view {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 4svh, 44px) clamp(12px, 3.5vw, 36px) calc(16px + env(safe-area-inset-bottom));
+  isolation: isolate;
+}
+.shelf-view::before {
+  content: "";
+  position: absolute;
+  left: -10%; right: -10%; top: -12%;
+  height: 78%;
+  background: radial-gradient(46% 54% at 50% 12%, rgba(255, 243, 204, .95) 0%, rgba(255, 237, 188, .5) 46%, rgba(255, 236, 185, 0) 76%);
+  pointer-events: none;
+  z-index: -1;
+}
+.shelf-view::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background-image:
+    radial-gradient(circle at 16% 24%, rgba(255, 250, 226, .75) 0 2px, transparent 3.5px),
+    radial-gradient(circle at 82% 18%, rgba(255, 250, 226, .6) 0 2px, transparent 3.5px),
+    radial-gradient(circle at 68% 40%, rgba(255, 250, 226, .5) 0 1.5px, transparent 3px),
+    radial-gradient(circle at 26% 52%, rgba(255, 250, 226, .5) 0 1.5px, transparent 3px),
+    radial-gradient(circle at 89% 58%, rgba(255, 250, 226, .45) 0 1.5px, transparent 3px);
+}
+
+.shelf-head { text-align: center; }
+.shelf-head h1 {
+  margin: 0;
+  font-family: var(--font-round);
+  font-weight: 400;
+  font-size: clamp(30px, 5.2vw, 56px);
+  line-height: 1.15;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 246, 224, .75);
+}
+.shelf-note {
+  margin: clamp(4px, .8svh, 10px) 0 0;
+  font-family: var(--font-book);
+  font-size: clamp(13px, 1.5vw, 17px);
+  color: var(--ink-soft);
+}
+
+/* 이어 듣기 배너 */
+.resume-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: clamp(10px, 1.8svh, 16px) auto 0;
+  padding: 8px 20px 8px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #8A4F20 0%, var(--amber-deep) 100%);
+  color: #FFF7E7;
+  font-family: var(--font-round);
+  font-size: clamp(14px, 1.5vw, 17px);
+  line-height: 1.15;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(74, 40, 8, .32), inset 0 1px 0 rgba(255, 220, 170, .45);
+  transition: transform .15s ease;
+  max-width: 100%;
+}
+.resume-banner:active { transform: scale(.96); }
+.resume-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px; height: 34px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #F6C46A;
+  color: #4A2B10;
+  font-size: 15px;
+  padding-left: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 215, .7);
+}
+.resume-col { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+.resume-label { font-family: var(--font-book); font-size: clamp(10px, 1.1vw, 12px); color: #FFE3B5; letter-spacing: .04em; }
+.resume-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 68vw; }
+
+/* 주제 탭 */
+.topic-tabs {
+  display: flex;
+  gap: 8px;
+  width: min(100%, 1040px);
+  margin: clamp(10px, 2svh, 18px) auto 0;
+  padding: 4px 2px 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.topic-tabs::-webkit-scrollbar { display: none; }
+.topic-tab {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 248, 234, .72);
+  color: var(--ink-soft);
+  font-family: var(--font-round);
+  font-size: clamp(14px, 1.5vw, 17px);
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(160, 110, 55, .3), 0 2px 6px rgba(74, 40, 8, .1);
+  transition: background .2s ease, color .2s ease, transform .15s ease;
+}
+.topic-tab:active { transform: scale(.96); }
+.topic-tab[aria-selected="true"] {
+  background: var(--amber-deep);
+  color: #FFF7E7;
+  box-shadow: 0 3px 10px rgba(74, 40, 8, .28);
+}
+
+.shelf-stage {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: clamp(12px, 2.6svh, 28px);
+}
+.shelf-set {
+  width: min(100%, 1040px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 4.4svh, 44px);
+}
+.shelf-unit { display: flex; flex-direction: column; }
+.shelf-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(12px, 2.4vw, 28px);
+  padding: 0 clamp(8px, 2.4vw, 28px);
+}
+
+/* 표지가 꽂힌 동요 (누를 수 있음) — 서점식 앞표지 진열 */
+.book-card {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1vw, 10px);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 12px;
+  transform-origin: 50% 100%;
+  transition: transform .24s ease;
+}
+.book-card:nth-child(odd) { transform: rotate(-1.1deg); }
+.book-card:nth-child(even) { transform: rotate(1deg); }
+.book-card:hover { transform: rotate(0deg) translateY(-6px); }
+.book-card:active { transform: rotate(0deg) translateY(1px) scale(.985); transition-duration: .08s; }
+.book-cover {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px 14px 14px 10px;
+  border: 3px solid #F7E9D0;
+  overflow: hidden;
+  background: var(--cream-2);
+  box-shadow:
+    inset -5px 0 0 #F1E1C3,
+    inset -7px 0 0 #D9C29B,
+    0 14px 24px var(--shadow),
+    12px 10px 0 -4px rgba(110, 68, 28, .26);
+}
+.book-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.book-mark {
+  position: absolute;
+  right: 8px; top: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 248, 234, .94);
+  color: #7A4318;
+  font-family: var(--font-book);
+  font-size: clamp(10px, 1.1vw, 13px);
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(74, 40, 8, .22);
+}
+.book-badge {
+  position: absolute;
+  left: 8px; top: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(154, 91, 34, .94);
+  color: #FFF7E7;
+  font-family: var(--font-round);
+  font-size: clamp(10px, 1.1vw, 13px);
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(74, 40, 8, .28);
+}
+.book-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 clamp(2px, .6vw, 6px);
+}
+.book-series {
+  font-family: var(--font-book);
+  font-size: clamp(10px, 1.15vw, 13px);
+  line-height: 1.35;
+  color: #7A4A1E;
+}
+.book-title {
+  font-family: var(--font-round);
+  font-size: clamp(15px, 2vw, 24px);
+  line-height: 1.25;
+  color: #4A2B10;
+  word-break: keep-all;
+}
+
+/* 다음 동요를 기다리는 점선 자리 */
+.ghost-card {
+  pointer-events: none;
+  cursor: default;
+  transform: rotate(1.2deg);
+}
+.ghost-card:hover, .ghost-card:active { transform: rotate(1.2deg); }
+.ghost-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 10px 12px 12px 10px;
+  border: 2px dashed rgba(110, 72, 30, .45);
+  background: rgba(255, 246, 226, .2);
+  color: var(--ink-faint);
+  text-align: center;
+}
+.ghost-spark { font-size: clamp(12px, 1.5vw, 18px); line-height: 1; opacity: .75; }
+.ghost-text {
+  font-family: var(--font-book);
+  font-size: clamp(10px, 1.15vw, 14px);
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+/* 아직 동요가 없는 주제 탭 */
+.tab-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: clamp(30px, 9svh, 90px) auto 0;
+  padding: 0 16px;
+}
+.tab-empty-frame {
+  width: min(300px, 72vw);
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 10px 12px 12px 10px;
+  border: 2px dashed rgba(110, 72, 30, .45);
+  background: rgba(255, 246, 226, .22);
+  color: var(--ink-soft);
+  font-family: var(--font-book);
+  font-size: clamp(14px, 1.8vw, 18px);
+  text-align: center;
+}
+
+/* 허니 오크 선반 */
+.shelf-plank {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: clamp(16px, 2.4svh, 26px);
+  margin-top: -3px;
+  border-radius: 6px 6px 10px 10px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 224, 170, .10) 0 2px, transparent 2px 36px),
+    repeating-linear-gradient(90deg, rgba(90, 48, 12, .12) 0 1px, transparent 1px 13px),
+    linear-gradient(180deg, var(--wood-hi) 0%, var(--wood-mid) 45%, var(--wood-low) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 235, 195, .65),
+    inset 0 -2px 0 rgba(70, 36, 8, .35),
+    0 14px 26px rgba(70, 36, 8, .38);
+}
+.shelf-plank::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  height: clamp(8px, 1.4svh, 14px);
+  background: linear-gradient(180deg, var(--wood-low) 0%, var(--wood-dark) 100%);
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 10px 18px rgba(60, 30, 5, .35);
+}
+
+.shelf-hint {
+  margin: clamp(26px, 4.5svh, 44px) 0 0;
+  text-align: center;
+  font-family: var(--font-book);
+  font-size: clamp(13px, 1.5vw, 16px);
+  color: var(--ink-soft);
+}
+
+/* ---------- 공용 알약 단추 ---------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  color: var(--pill-ink);
+  font-family: var(--font-round);
+  font-size: clamp(14px, 1.5vw, 17px);
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 3px 10px rgba(74, 40, 8, .25), inset 0 0 0 1px rgba(190, 140, 80, .22);
+  transition: transform .15s ease, background .2s ease, color .2s ease;
+}
+.pill:active { transform: scale(.96); }
+.pill[aria-pressed="true"] {
+  background: var(--amber-deep);
+  color: #FFF7E7;
+  box-shadow: 0 3px 10px rgba(74, 40, 8, .3);
+}
+
+/* ---------- 동요 뮤비 플레이어 ---------- */
+
+.player-view {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  height: 100svh;
+  overflow: hidden;
+  background: #1E1308;
+  color: #FFF6E2;
+}
+.mv-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.mv-scenes {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #2A1B0C;
+}
+.mv-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.15s ease;
+  pointer-events: none;
+}
+.mv-scene.active { opacity: 1; }
+.mv-bg {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(24px) saturate(1.05) brightness(.74);
+  transform: scale(1.1);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.mv-fg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  transform-origin: 50% 50%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.mv-scene.kb-a.active .mv-fg { animation: kbA var(--kb-dur, 14s) linear both; }
+.mv-scene.kb-b.active .mv-fg { animation: kbB var(--kb-dur, 14s) linear both; }
+.mv-scene.kb-a.active .mv-bg { animation: kbBgA var(--kb-dur, 14s) linear both; }
+.mv-scene.kb-b.active .mv-bg { animation: kbBgB var(--kb-dur, 14s) linear both; }
+@keyframes kbA {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.085) translate3d(-1.2%, -1%, 0); }
+}
+@keyframes kbB {
+  from { transform: scale(1.085) translate3d(1%, .9%, 0); }
+  to { transform: scale(1) translate3d(0, 0, 0); }
+}
+@keyframes kbBgA { from { transform: scale(1.1); } to { transform: scale(1.2); } }
+@keyframes kbBgB { from { transform: scale(1.2); } to { transform: scale(1.1); } }
+
+.mv-shade {
+  position: absolute;
+  left: 0; right: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.mv-shade.top {
+  top: 0;
+  height: min(24svh, 150px);
+  background: linear-gradient(to bottom, rgba(24, 14, 4, .68) 0%, rgba(24, 14, 4, .32) 55%, rgba(24, 14, 4, 0) 100%);
+}
+.mv-shade.bottom {
+  bottom: 0;
+  height: min(66svh, 330px);
+  background: linear-gradient(to top, rgba(22, 13, 4, .92) 0%, rgba(24, 14, 4, .72) 40%, rgba(24, 14, 4, .32) 72%, rgba(24, 14, 4, 0) 100%);
+}
+
+/* 떠오르는 음표·반짝이 */
+.mv-effects {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fx {
+  position: absolute;
+  bottom: -8svh;
+  opacity: 0;
+  animation: fxRise linear infinite;
+  text-shadow: 0 2px 6px rgba(40, 22, 6, .4);
+  will-change: transform, opacity;
+}
+@keyframes fxRise {
+  0% { transform: translate3d(0, 0, 0) rotate(-8deg) scale(.9); opacity: 0; }
+  10% { opacity: var(--o, .75); }
+  50% { transform: translate3d(var(--sway, 14px), -54svh, 0) rotate(10deg) scale(1.06); }
+  100% { transform: translate3d(calc(var(--sway, 14px) * -1), -112svh, 0) rotate(-6deg) scale(.95); opacity: 0; }
+}
+.player-view.paused .fx { animation-play-state: paused; }
+
+/* 위쪽 막대 (책장으로 · 제목 · 잠자리 타이머) */
+.mv-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top)) clamp(10px, 2.4vw, 22px) 8px;
+  pointer-events: none;
+}
+.mv-title-wrap { text-align: center; min-width: 0; }
+.mv-series {
+  display: block;
+  font-family: var(--font-book);
+  font-size: clamp(11px, 1.25vw, 14px);
+  line-height: 1.3;
+  color: #FFEBC8;
+  text-shadow: 0 1px 4px rgba(30, 16, 4, .85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mv-title {
+  margin: 0;
+  font-family: var(--font-round);
+  font-weight: 400;
+  font-size: clamp(18px, 2.6vw, 30px);
+  line-height: 1.2;
+  color: #FFF9E8;
+  text-shadow: 0 2px 8px rgba(30, 16, 4, .85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 아래쪽 (장면 점 · 가사 자막 · 재생 막대 · 단추) */
+.mv-bottom {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2svh, 12px);
+  padding: 0 clamp(14px, 3.2vw, 32px) calc(12px + env(safe-area-inset-bottom));
+}
+.scene-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.scene-dots .dot {
+  width: 7px; height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 246, 226, .42);
+  box-shadow: 0 1px 2px rgba(30, 16, 4, .55);
+  transition: width .3s ease, background .3s ease;
+}
+.scene-dots .dot.on { width: 22px; background: #FFD98A; }
+
+.lyric-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(58px, 8.4svh, 88px);
+  text-align: center;
+}
+.lyric-line {
+  margin: 0;
+  max-width: 100%;
+  padding: clamp(6px, 1vw, 12px) clamp(16px, 2.6vw, 30px);
+  border-radius: clamp(18px, 2vw, 26px);
+  background: rgba(52, 30, 10, .5);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 224, 170, .22);
+  font-family: var(--font-round);
+  font-size: clamp(21px, 3.6vw, 40px);
+  line-height: 1.28;
+  color: #FFF9E6;
+  text-shadow: 0 2px 6px rgba(24, 13, 4, .7);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  transition: opacity .25s ease;
+}
+.lyric-line.idle { color: rgba(255, 246, 226, .72); letter-spacing: .3em; }
+.lyric-line.pop { animation: lyricPop .42s cubic-bezier(.25, 1.5, .45, 1) both; }
+@keyframes lyricPop {
+  0% { transform: scale(.93) translateY(6px); opacity: .35; }
+  60% { transform: scale(1.03) translateY(0); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.seek-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.time {
+  min-width: 40px;
+  text-align: center;
+  font-family: var(--font-book);
+  font-size: clamp(12px, 1.3vw, 15px);
+  color: #FFF3D8;
+  text-shadow: 0 1px 3px rgba(30, 16, 4, .85);
+}
+.seek {
+  position: relative;
+  flex: 1 1 auto;
+  height: 30px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: none;
+}
+.seek::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 999px;
+  background: rgba(64, 38, 12, .6);
+  box-shadow: inset 0 1px 2px rgba(20, 10, 2, .45);
+}
+.seek-fill {
+  position: absolute;
+  left: 0; top: 50%;
+  height: 8px;
+  margin-top: -4px;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F8CE7C, #E79A3C);
+  box-shadow: 0 0 8px rgba(248, 206, 124, .5);
+  pointer-events: none;
+}
+.seek-knob {
+  position: absolute;
+  top: 50%; left: 0%;
+  width: 16px; height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: #FFF6E2;
+  box-shadow: 0 2px 6px rgba(30, 16, 4, .55), inset 0 0 0 2px #E79A3C;
+  pointer-events: none;
+}
+.seek:focus-visible { outline: 3px solid #FFF6E2; outline-offset: 2px; }
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.4vw, 18px);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+}
+.ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 52px;
+  height: 52px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 248, 234, .94);
+  color: #5A3010;
+  font-family: var(--font-round);
+  font-size: clamp(20px, 2.4vw, 26px);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(20, 12, 3, .4), inset 0 0 0 1px rgba(190, 140, 80, .3);
+  transition: transform .12s ease, background .2s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ctrl:active { transform: scale(.94); }
+.ctrl.play {
+  min-width: 74px;
+  height: 74px;
+  padding: 0;
+  font-size: clamp(28px, 3.2vw, 36px);
+  background: linear-gradient(180deg, #F6C46A 0%, #E2973A 100%);
+  color: #4A2B10;
+  box-shadow: 0 6px 18px rgba(20, 12, 3, .5), inset 0 2px 0 rgba(255, 240, 200, .6);
+}
+.ctrl.mode {
+  padding: 0 16px;
+  font-size: clamp(14px, 1.55vw, 18px);
+  white-space: nowrap;
+}
+.ctrl.mode[aria-pressed="true"] {
+  background: #F6D9A6;
+  box-shadow: inset 0 0 0 2px #C77A2A, 0 4px 12px rgba(20, 12, 3, .4);
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(clamp(196px, 26svh, 250px) + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: calc(100% - 32px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(36, 20, 6, .92);
+  color: #FFF4DC;
+  font-family: var(--font-book);
+  font-size: clamp(13px, 1.5vw, 15px);
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 220, 170, .2);
+  pointer-events: none;
+}
+
+@media (max-width: 520px) {
+  .mv-series { display: none; }
+  .mv-top { gap: 6px; }
+  .mv-top .pill { padding: 8px 12px; font-size: 13px; min-height: 40px; }
+}
+
+@media (max-width: 380px) {
+  .topic-tab { padding: 9px 13px; font-size: 13px; }
+  .ctrl { min-width: 48px; height: 48px; }
+  .ctrl.play { min-width: 68px; height: 68px; }
+  .ctrl.mode { padding: 0 12px; font-size: 13px; }
+}
+
+/* 폰 가로(높이 낮은 화면): 그림을 가리지 않게 아래 조작부를 납작하게 */
+@media (orientation: landscape) and (max-height: 540px) {
+  .mv-top { padding-left: max(clamp(10px, 2.4vw, 22px), env(safe-area-inset-left)); padding-right: max(clamp(10px, 2.4vw, 22px), env(safe-area-inset-right)); }
+  .mv-shade.bottom { height: 88%; }
+  .mv-bottom {
+    gap: 4px;
+    padding-left: max(clamp(14px, 3.2vw, 32px), env(safe-area-inset-left));
+    padding-right: max(clamp(14px, 3.2vw, 32px), env(safe-area-inset-right));
+  }
+  .scene-dots { display: none; }
+  .lyric-box { min-height: 44px; }
+  .lyric-line { font-size: clamp(15px, 2.6vw, 24px); padding: 4px 14px; border-radius: 14px; }
+  .seek { height: 26px; }
+  .ctrl { min-width: 44px; height: 44px; font-size: 18px; }
+  .ctrl.play { min-width: 58px; height: 58px; font-size: 24px; }
+  .ctrl.mode { padding: 0 12px; font-size: 13px; }
+  .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-card, .splash-tap, .fx, .lyric-line.pop { animation: none !important; }
+  .mv-scene.kb-a.active .mv-fg, .mv-scene.kb-b.active .mv-fg,
+  .mv-scene.kb-a.active .mv-bg, .mv-scene.kb-b.active .mv-bg { animation: none !important; }
+  .mv-scene { transition-duration: .35s; }
+  .book-card { transition-duration: .01s; }
+}
+</style>
+</head>
+<body>
+
+<!-- 표지 스플래시 (세션당 1회, 1.4초 또는 탭하면 바로 닫힘) -->
+<div class="splash" id="splash" role="dialog" aria-label="도윤이 동요집 표지" hidden>
+  <div class="splash-card">
+    <img class="splash-icon" src="icon-512.png" alt="" draggable="false">
+    <div class="splash-kicker">아기 도윤이와 함께 부르는</div>
+    <div class="splash-title">도윤이 동요집</div>
+    <div class="splash-sub">표지를 누르면 동요 뮤비가 열려요</div>
+    <div class="splash-tap">화면을 누르면 바로 열려요</div>
+  </div>
+</div>
+
+<!-- 책장 화면 -->
+<section class="shelf-view" id="shelfView" aria-label="도윤이 동요집 책장">
+  <header class="shelf-head">
+    <h1>도윤이 동요집</h1>
+    <p class="shelf-note">아기 도윤이와 함께 부르는 동요 뮤비</p>
+    <button class="resume-banner" id="resumeBanner" type="button" hidden>
+      <span class="resume-icon" aria-hidden="true">▶</span>
+      <span class="resume-col">
+        <span class="resume-label">이어 듣기</span>
+        <span class="resume-title" id="resumeTitle"></span>
+      </span>
+    </button>
+  </header>
+
+  <nav class="topic-tabs" id="topicTabs" role="tablist" aria-label="동요 주제"></nav>
+
+  <div class="shelf-stage">
+    <div class="shelf-set" id="shelfSet"></div>
+  </div>
+
+  <p class="shelf-hint">표지를 누르면 동요 뮤비가 열려요</p>
+</section>
+
+<!-- 동요 뮤비 플레이어 -->
+<section class="player-view" id="playerView" aria-label="동요 뮤비" hidden>
+  <div class="mv-stage" id="mvStage">
+    <div class="mv-scenes" id="mvScenes"></div>
+    <div class="mv-shade top" aria-hidden="true"></div>
+    <div class="mv-shade bottom" aria-hidden="true"></div>
+    <div class="mv-effects" id="mvEffects" aria-hidden="true"></div>
+
+    <header class="mv-top">
+      <button class="pill" id="btnBack" type="button" aria-label="책장으로 돌아가기"><span aria-hidden="true">←</span> 책장</button>
+      <div class="mv-title-wrap">
+        <span class="mv-series" id="mvSeries"></span>
+        <h2 class="mv-title" id="mvTitle"></h2>
+      </div>
+      <button class="pill" id="btnTimer" type="button" aria-label="잠자리 타이머">⏱ 끔</button>
+    </header>
+
+    <div class="mv-bottom">
+      <div class="scene-dots" id="sceneDots" aria-hidden="true"></div>
+      <div class="lyric-box">
+        <p class="lyric-line idle" id="lyricLine">♪</p>
+      </div>
+      <div class="seek-row">
+        <span class="time" id="timeNow">0:00</span>
+        <div class="seek" id="seek" role="slider" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <div class="seek-fill" id="seekFill"></div>
+          <div class="seek-knob" id="seekKnob"></div>
+        </div>
+        <span class="time" id="timeTotal">0:00</span>
+      </div>
+      <div class="controls">
+        <button class="ctrl small" id="btnPrev" type="button" aria-label="이전 동요">⏮</button>
+        <button class="ctrl play" id="btnPlay" type="button" aria-label="재생" aria-pressed="false">▶</button>
+        <button class="ctrl small" id="btnNext" type="button" aria-label="다음 동요">⏭</button>
+        <button class="ctrl mode" id="btnRepeat" type="button" aria-label="반복 모드" aria-pressed="false">🔁 전체 반복</button>
+      </div>
+    </div>
+  </div>
+  <audio id="audio" preload="none" playsinline></audio>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 동요 데이터 ----------
+     새 동요는 SONGS 끝에 추가하고, 자산은 songs/<songId>/ 아래에 둔다.
+     cats: 'play'(신나는 놀이) · 'folk'(전래동요) · 'lullaby'(잘 자요 자장가) · 'doyun'(도윤이 노래)
+     lines 시각은 songs/<songId>/timeline.json과 같은 근사 타임라인(±1초). */
+
+  var CATS = [
+    { key: 'all', label: '전체' },
+    { key: 'play', label: '신나는 놀이' },
+    { key: 'folk', label: '전래동요' },
+    { key: 'lullaby', label: '잘 자요 자장가' },
+    { key: 'doyun', label: '도윤이 노래' }
+  ];
+
+  var SONGS = [
+    {
+      id: 'doyun-peekaboo',
+      title: '도윤아 까꿍, 안녕!',
+      series: '도윤이 노래 · 첫 번째 동요',
+      badge: '창작 동요',
+      cats: ['doyun', 'play'],
+      duration: 75.216,
+      lengthLabel: '1분 15초',
+      audio: 'songs/doyun-peekaboo/audio.mp3',
+      coverAlt: '파란 무명천 뒤에서 얼굴을 내밀고 방긋 웃는 아기 도윤이 동요 표지 그림',
+      scenes: [
+        { img: 'songs/doyun-peekaboo/cover.jpg', start: 0, alt: '파란 무명천을 양손으로 잡고 얼굴을 내밀며 까꿍 놀이하는 아기 도윤이' },
+        { img: 'songs/doyun-peekaboo/scene1.jpg', start: 18.95, alt: '두 손으로 눈을 가린 채 손가락 사이로 빼꼼 내다보며 웃는 도윤이' },
+        { img: 'songs/doyun-peekaboo/scene2.jpg', start: 32.91, alt: '두 팔을 활짝 벌리고 환하게 웃는 도윤이' },
+        { img: 'songs/doyun-peekaboo/scene3.jpg', start: 50.36, alt: '한 손을 높이 들어 안녕 하고 손을 흔드는 도윤이' },
+        { img: 'songs/doyun-peekaboo/scene4.jpg', start: 64.32, alt: '꽃잎과 음표가 흩날리는 가운데 짝짝짝 박수 치며 웃는 도윤이' }
+      ],
+      lines: [
+        { t: 1.0, d: 4.99, text: '도윤아 도윤아 어디 있니' },
+        { t: 5.99, d: 4.49, text: '까꿍 하고 얼굴 보여 줘' },
+        { t: 10.47, d: 3.99, text: '동그란 눈 반짝반짝' },
+        { t: 14.46, d: 3.99, text: '방긋방긋 웃어 볼까' },
+        { t: 18.95, d: 3.49, text: '까꿍! 도윤아 안녕' },
+        { t: 22.44, d: 2.99, text: '손 흔들며 안녕' },
+        { t: 25.43, d: 3.49, text: '까꿍! 도윤아 안녕' },
+        { t: 28.92, d: 3.49, text: '오늘도 방글방글' },
+        { t: 32.91, d: 4.99, text: '도윤아 도윤아 손을 들어' },
+        { t: 37.9, d: 3.99, text: '까꿍 하고 또 보여 줘' },
+        { t: 41.89, d: 3.99, text: '까르르르 웃음 소리' },
+        { t: 45.88, d: 3.99, text: '온 세상이 환해져요' },
+        { t: 50.36, d: 3.49, text: '까꿍! 도윤아 안녕' },
+        { t: 53.85, d: 2.99, text: '손 흔들며 안녕' },
+        { t: 56.84, d: 3.49, text: '까꿍! 도윤아 안녕' },
+        { t: 60.33, d: 3.49, text: '오늘도 방글방글' },
+        { t: 64.32, d: 3.49, text: '짝짝짝 박수 치며' },
+        { t: 67.81, d: 2.99, text: '도윤아 사랑해' },
+        { t: 70.81, d: 1.99, text: '까꿍! 안녕!' }
+      ]
+    },
+    {
+      id: 'dukkeop-dukkeop',
+      title: '두껍아 두껍아',
+      series: '전래동요 · 첫 번째 동요',
+      badge: '전래동요',
+      cats: ['folk'],
+      duration: 75.168,
+      lengthLabel: '1분 15초',
+      audio: 'songs/dukkeop-dukkeop/audio.mp3',
+      coverAlt: '토끼풀 꽃밭에서 달팽이와 풀잎으로 지은 작은 새 집을 바라보며 웃는 아기 도윤이 표지 그림',
+      scenes: [
+        { img: 'songs/dukkeop-dukkeop/cover.jpg', start: 0, alt: '토끼풀 꽃밭에서 달팽이와 풀잎·꽃잎으로 지은 작은 집 옆에 앉아 웃는 도윤이' },
+        { img: 'songs/dukkeop-dukkeop/scene1.jpg', start: 13.64, alt: '토끼풀 잎을 손에 들고 달팽이의 작은 새 집 지붕을 얹어 주는 도윤이' },
+        { img: 'songs/dukkeop-dukkeop/scene2.jpg', start: 24.25, alt: '풀밭에 엎드려 턱을 괴고 달팽이에게 노래를 불러 주는 도윤이' },
+        { img: 'songs/dukkeop-dukkeop/scene3.jpg', start: 37.09, alt: '비 오는 날 커다란 나뭇잎 우산을 들어 달팽이의 새 집을 비바람에서 지켜 주는 도윤이' },
+        { img: 'songs/dukkeop-dukkeop/scene4.jpg', start: 47.7, alt: '무지개가 뜬 맑은 아침, 작은 집 위에 올라간 달팽이와 함께 박수 치며 웃는 도윤이' }
+      ],
+      lines: [
+        { t: 0.8, d: 6.22, text: '두껍아 두껍아 헌 집 줄게 새 집 다오' },
+        { t: 7.02, d: 6.22, text: '두껍아 두껍아 헌 집 줄게 새 집 다오' },
+        { t: 13.64, d: 4.89, text: '고운 풀잎 따다가 지붕 얹고' },
+        { t: 18.52, d: 5.33, text: '예쁜 꽃잎 주워다가 창을 내자' },
+        { t: 24.25, d: 6.22, text: '두껍아 두껍아 헌 집 줄게 새 집 다오' },
+        { t: 30.47, d: 6.22, text: '두껍아 두껍아 헌 집 줄게 새 집 다오' },
+        { t: 37.09, d: 4.89, text: '비 오는 날에도 바람 불어도' },
+        { t: 41.97, d: 5.33, text: '새 집 안은 언제나 따뜻하단다' },
+        { t: 47.7, d: 6.22, text: '두껍아 두껍아 헌 집 줄게 새 집 다오' },
+        { t: 53.92, d: 6.22, text: '두껍아 두껍아 헌 집 줄게 새 집 다오' },
+        { t: 60.54, d: 5.33, text: '두껍아 두껍아 고마워 고마워' },
+        { t: 65.87, d: 5.33, text: '우리 아기 새 집에서 방긋방긋' }
+      ]
+    }
+  ];
+
+  var LAST_KEY = 'doyunSongs.last';
+  var TAB_KEY = 'doyunSongs.tab';
+  var SPLASH_KEY = 'doyunSongs.splash';
+  var LINGER = 0.9;          /* 가사 한 줄이 끝난 뒤에도 잠깐 남겨 두는 시간(초) */
+  var SPLASH_MS = 1400;
+
+  function $(id) { return document.getElementById(id); }
+
+  var splash = $('splash');
+  var shelfView = $('shelfView');
+  var playerView = $('playerView');
+  var topicTabs = $('topicTabs');
+  var shelfSet = $('shelfSet');
+  var resumeBanner = $('resumeBanner');
+  var resumeTitle = $('resumeTitle');
+  var mvScenes = $('mvScenes');
+  var mvEffects = $('mvEffects');
+  var mvSeries = $('mvSeries');
+  var mvTitle = $('mvTitle');
+  var sceneDots = $('sceneDots');
+  var lyricLine = $('lyricLine');
+  var seekEl = $('seek');
+  var seekFill = $('seekFill');
+  var seekKnob = $('seekKnob');
+  var timeNow = $('timeNow');
+  var timeTotal = $('timeTotal');
+  var btnBack = $('btnBack');
+  var btnTimer = $('btnTimer');
+  var btnPrev = $('btnPrev');
+  var btnPlay = $('btnPlay');
+  var btnNext = $('btnNext');
+  var btnRepeat = $('btnRepeat');
+  var audio = $('audio');
+  var toastEl = $('toast');
+
+  var state = {
+    view: 'shelf',        /* 'shelf' | 'player' */
+    filter: 'all',        /* 지금 고른 주제 탭 key */
+    queue: [],            /* 플레이어의 이전/다음 순서 (songId 배열) */
+    song: null,           /* 지금 듣는 동요 객체 */
+    sceneIdx: -1,
+    lineIdx: -2,
+    repeat: 'all',        /* 'all' 전체 반복 | 'one' 한 곡 반복 */
+    sleepMin: 0,          /* 잠자리 타이머 설정 분 (0 = 끔) */
+    sleepLeft: 0,         /* 남은 초 */
+    playing: false,
+    audioSrc: '',
+    dragging: false
+  };
+
+  var sceneEls = [];
+  var dotEls = [];
+  var rafId = 0;
+  var toastTimer = 0;
+  var sleepTimerId = 0;
+  var resizeTimer = 0;
+  var splashTimer = 0;
+  var lastSaveSec = -10;
+
+  /* ---------- 작은 도우미 ---------- */
+
+  function findSong(id) {
+    for (var i = 0; i < SONGS.length; i++) if (SONGS[i].id === id) return SONGS[i];
+    return null;
+  }
+
+  function listForTab(key) {
+    var out = [];
+    for (var i = 0; i < SONGS.length; i++) {
+      var s = SONGS[i];
+      if (key === 'all' || s.cats.indexOf(key) >= 0) out.push(s);
+    }
+    return out;
+  }
+
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function clampNum(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastTimer = 0; toastEl.hidden = true; }, 2400);
+  }
+
+  /* ---------- 저장 (localStorage · sessionStorage) ---------- */
+
+  function saveLast(t) {
+    if (!state.song) return;
+    var tt = (typeof t === 'number') ? t : (audio.currentTime || 0);
+    try {
+      localStorage.setItem(LAST_KEY, JSON.stringify({
+        songId: state.song.id,
+        repeat: state.repeat,
+        t: Math.max(0, Math.round(tt))
+      }));
+    } catch (e) {}
+  }
+
+  function readLast() {
+    try {
+      var raw = localStorage.getItem(LAST_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.songId || !findSong(o.songId)) return null;
+      return o;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* ---------- 표지 스플래시 (세션당 1회) ---------- */
+
+  function initSplash() {
+    var seen = false;
+    try { seen = sessionStorage.getItem(SPLASH_KEY) === '1'; } catch (e) {}
+    if (seen) { splash.hidden = true; return; }
+    splash.hidden = false;
+    try { sessionStorage.setItem(SPLASH_KEY, '1'); } catch (e) {}
+    splashTimer = setTimeout(hideSplash, SPLASH_MS);
+    splash.addEventListener('pointerdown', hideSplash);
+    splash.addEventListener('click', hideSplash);
+    splash.addEventListener('keydown', hideSplash);
+  }
+
+  function hideSplash() {
+    if (splash.hidden) return;
+    if (splashTimer) { clearTimeout(splashTimer); splashTimer = 0; }
+    splash.classList.add('leaving');
+    setTimeout(function () {
+      splash.hidden = true;
+      splash.classList.remove('leaving');
+    }, 450);
+  }
+
+  /* ---------- 책장 (서점식 나무 선반 + 주제 탭) ---------- */
+
+  function shelfCols() {
+    var w = window.innerWidth || 0, h = window.innerHeight || 0;
+    if (w > h) return w >= 860 ? 4 : 3;   /* 태블릿 가로 4장, 폰 가로 3장 */
+    return 2;                              /* 폰 세로 2장 */
+  }
+
+  function makeGhostCard(withText) {
+    var d = document.createElement('div');
+    d.className = 'book-card ghost-card';
+    d.setAttribute('aria-hidden', 'true');
+    var frame = document.createElement('span');
+    frame.className = 'ghost-frame';
+    if (withText) {
+      var spark = document.createElement('span');
+      spark.className = 'ghost-spark';
+      spark.textContent = '✧';
+      var text = document.createElement('span');
+      text.className = 'ghost-text';
+      text.textContent = '곧 새 동요가 꽂혀요';
+      frame.appendChild(spark);
+      frame.appendChild(text);
+    }
+    d.appendChild(frame);
+    return d;
+  }
+
+  function makeSongCard(song) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'book-card';
+    btn.setAttribute('data-song', song.id);
+    btn.setAttribute('aria-label', song.title + ' — 표지를 눌러 동요 뮤비 보기');
+
+    var cover = document.createElement('span');
+    cover.className = 'book-cover';
+    var img = document.createElement('img');
+    img.src = song.scenes[0].img;
+    img.alt = song.coverAlt || song.title;
+    img.setAttribute('draggable', 'false');
+    cover.appendChild(img);
+
+    var badge = document.createElement('span');
+    badge.className = 'book-badge';
+    badge.textContent = song.badge;
+    cover.appendChild(badge);
+
+    var mark = document.createElement('span');
+    mark.className = 'book-mark';
+    mark.textContent = '▶ ' + song.lengthLabel;
+    cover.appendChild(mark);
+    btn.appendChild(cover);
+
+    var cap = document.createElement('span');
+    cap.className = 'book-caption';
+    var ser = document.createElement('span');
+    ser.className = 'book-series';
+    ser.textContent = song.series;
+    var ttl = document.createElement('span');
+    ttl.className = 'book-title';
+    ttl.textContent = song.title;
+    cap.appendChild(ser);
+    cap.appendChild(ttl);
+    btn.appendChild(cap);
+
+    btn.addEventListener('click', function () { openSong(song.id); });
+    return btn;
+  }
+
+  function renderTabs() {
+    topicTabs.innerHTML = '';
+    for (var i = 0; i < CATS.length; i++) {
+      var cat = CATS[i];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'topic-tab';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('data-tab', cat.key);
+      b.setAttribute('aria-selected', cat.key === state.filter ? 'true' : 'false');
+      b.textContent = cat.label;
+      (function (key) {
+        b.addEventListener('click', function () { selectTab(key); });
+      })(cat.key);
+      topicTabs.appendChild(b);
+    }
+  }
+
+  function selectTab(key) {
+    if (state.filter === key) return;
+    state.filter = key;
+    try { sessionStorage.setItem(TAB_KEY, key); } catch (e) {}
+    renderShelf();
+  }
+
+  function renderShelf() {
+    renderTabs();
+    shelfSet.innerHTML = '';
+    var list = listForTab(state.filter);
+    if (!list.length) {
+      var empty = document.createElement('div');
+      empty.className = 'tab-empty';
+      var frame = document.createElement('div');
+      frame.className = 'tab-empty-frame';
+      frame.textContent = '곧 새 동요가 꽂혀요';
+      empty.appendChild(frame);
+      shelfSet.appendChild(empty);
+      return;
+    }
+    var cols = shelfCols();
+    for (var start = 0; start < list.length; start += cols) {
+      var unit = document.createElement('div');
+      unit.className = 'shelf-unit';
+      var row = document.createElement('div');
+      row.className = 'shelf-row';
+      row.style.setProperty('--cols', String(cols));
+      var end = Math.min(start + cols, list.length);
+      for (var j = start; j < end; j++) row.appendChild(makeSongCard(list[j]));
+      if (end >= list.length) {
+        /* 마지막 선반의 빈 자리에는 다음 동요가 꽂힐 점선 자리 */
+        var free = cols - (end - start);
+        for (var g = 0; g < free; g++) row.appendChild(makeGhostCard(g === 0));
+      }
+      unit.appendChild(row);
+      var plank = document.createElement('div');
+      plank.className = 'shelf-plank';
+      plank.setAttribute('aria-hidden', 'true');
+      unit.appendChild(plank);
+      shelfSet.appendChild(unit);
+    }
+  }
+
+  function renderResumeBanner() {
+    var saved = readLast();
+    var song = saved ? findSong(saved.songId) : null;
+    if (!song) { resumeBanner.hidden = true; return; }
+    resumeTitle.textContent = '「' + song.title + '」 다시 듣기';
+    resumeBanner.hidden = false;
+  }
+
+  /* ---------- 동요 뮤비 플레이어 ---------- */
+
+  function getDuration() {
+    if (!state.song) return 0;
+    var d = audio.duration;
+    if (typeof d === 'number' && isFinite(d) && d > 1) return d;
+    return state.song.duration;
+  }
+
+  function buildScenes(song) {
+    mvScenes.innerHTML = '';
+    sceneEls = [];
+    dotEls = [];
+    sceneDots.innerHTML = '';
+    for (var i = 0; i < song.scenes.length; i++) {
+      var sc = song.scenes[i];
+      var layer = document.createElement('div');
+      layer.className = 'mv-scene';
+      layer.setAttribute('data-i', String(i));
+      var bg = document.createElement('img');
+      bg.className = 'mv-bg';
+      bg.src = sc.img;
+      bg.alt = '';
+      bg.setAttribute('aria-hidden', 'true');
+      bg.setAttribute('draggable', 'false');
+      var fg = document.createElement('img');
+      fg.className = 'mv-fg';
+      fg.src = sc.img;
+      fg.alt = sc.alt || '';
+      fg.setAttribute('draggable', 'false');
+      layer.appendChild(bg);
+      layer.appendChild(fg);
+      var nextStart = (i + 1 < song.scenes.length) ? song.scenes[i + 1].start : song.duration;
+      layer.style.setProperty('--kb-dur', Math.max(4, nextStart - sc.start).toFixed(2) + 's');
+      mvScenes.appendChild(layer);
+      sceneEls.push(layer);
+
+      var dot = document.createElement('span');
+      dot.className = 'dot';
+      sceneDots.appendChild(dot);
+      dotEls.push(dot);
+    }
+  }
+
+  function setScene(i) {
+    if (i === state.sceneIdx) return;
+    for (var k = 0; k < sceneEls.length; k++) {
+      sceneEls[k].classList.remove('active');
+      sceneEls[k].classList.remove('kb-a');
+      sceneEls[k].classList.remove('kb-b');
+    }
+    state.sceneIdx = i;
+    for (var d = 0; d < dotEls.length; d++) {
+      if (d === i) dotEls[d].classList.add('on'); else dotEls[d].classList.remove('on');
+    }
+    var layer = sceneEls[i];
+    if (!layer) return;
+    /* 클래스를 다시 붙이기 전에 한 번 읽어 켄번즈 애니메이션이 처음부터 다시 흐르게 한다 */
+    void mvScenes.offsetWidth;
+    layer.classList.add((i % 2 === 0) ? 'kb-a' : 'kb-b');
+    layer.classList.add('active');
+  }
+
+  function syncScene(t) {
+    var song = state.song;
+    if (!song) return;
+    var idx = 0;
+    for (var i = 0; i < song.scenes.length; i++) {
+      if (t + 0.02 >= song.scenes[i].start) idx = i; else break;
+    }
+    setScene(idx);
+  }
+
+  function syncLyric(t) {
+    var song = state.song;
+    if (!song) return;
+    var lines = song.lines;
+    var idx = -1;
+    for (var i = 0; i < lines.length; i++) {
+      if (t + 0.05 >= lines[i].t) idx = i; else break;
+    }
+    if (idx >= 0 && t > lines[idx].t + lines[idx].d + LINGER) idx = -1;
+    if (idx === state.lineIdx) return;
+    state.lineIdx = idx;
+    if (idx < 0) {
+      lyricLine.textContent = '♪';
+      lyricLine.classList.add('idle');
+      lyricLine.classList.remove('pop');
+    } else {
+      lyricLine.textContent = lines[idx].text;
+      lyricLine.classList.remove('idle');
+      lyricLine.classList.remove('pop');
+      void lyricLine.offsetWidth;
+      lyricLine.classList.add('pop');
+    }
+  }
+
+  function updateSeek(t, dur) {
+    var frac = dur > 0 ? clampNum(t / dur, 0, 1) : 0;
+    var pct = (frac * 100).toFixed(2) + '%';
+    seekFill.style.width = pct;
+    seekKnob.style.left = pct;
+    timeNow.textContent = fmtTime(t);
+    seekEl.setAttribute('aria-valuenow', String(Math.round(frac * 100)));
+    seekEl.setAttribute('aria-valuetext', fmtTime(t) + ' / ' + fmtTime(dur));
+  }
+
+  function syncFrame() {
+    if (state.view !== 'player' || !state.song) return;
+    var dur = getDuration();
+    var t = audio.currentTime || 0;
+    if (t > dur) t = dur;
+    if (t < 0) t = 0;
+    updateSeek(t, dur);
+    syncScene(t);
+    syncLyric(t);
+    if (state.playing) {
+      var s = Math.floor(t);
+      if (s - lastSaveSec >= 2) { lastSaveSec = s; saveLast(t); }
+    }
+  }
+
+  function tick() {
+    rafId = 0;
+    if (state.view !== 'player') return;
+    syncFrame();
+    if (state.playing) rafId = requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }
+
+  function setPlaying(v) {
+    state.playing = !!v;
+    btnPlay.textContent = state.playing ? '⏸' : '▶';
+    btnPlay.setAttribute('aria-label', state.playing ? '일시정지' : '재생');
+    btnPlay.setAttribute('aria-pressed', state.playing ? 'true' : 'false');
+    playerView.classList.toggle('paused', !state.playing);
+    if (state.playing) startLoop();
+  }
+
+  function startPlay() {
+    if (!state.song) return;
+    if (audio.ended) { try { audio.currentTime = 0; } catch (e) {} }
+    setPlaying(true);
+    var p = null;
+    try { p = audio.play(); } catch (e) { setPlaying(false); return; }
+    if (p && typeof p.then === 'function') {
+      p.then(function () {
+        if (state.playing) startLoop();
+      }, function () {
+        setPlaying(false);
+        showToast('재생을 시작할 수 없어요. 다시 눌러 주세요.');
+      });
+    }
+    startLoop();
+  }
+
+  function pausePlayback() {
+    try { audio.pause(); } catch (e) {}
+    setPlaying(false);
+    saveLast();
+  }
+
+  function togglePlay() {
+    if (!state.song) return;
+    if (state.playing) pausePlayback(); else startPlay();
+  }
+
+  function openSong(id, opts) {
+    var song = findSong(id);
+    if (!song) return;
+    opts = opts || {};
+    var q = listForTab(state.filter), ids = [];
+    for (var i = 0; i < q.length; i++) ids.push(q[i].id);
+    if (ids.indexOf(id) < 0) {
+      ids = [];
+      for (var j = 0; j < SONGS.length; j++) ids.push(SONGS[j].id);
+    }
+    state.queue = ids;
+    state.song = song;
+    state.view = 'player';
+    state.sceneIdx = -1;
+    state.lineIdx = -1;
+
+    shelfView.hidden = true;
+    playerView.hidden = false;
+
+    buildScenes(song);
+    mvSeries.textContent = song.series;
+    mvTitle.textContent = song.title;
+    timeTotal.textContent = fmtTime(song.duration);
+    timeNow.textContent = '0:00';
+    seekFill.style.width = '0%';
+    seekKnob.style.left = '0%';
+    seekEl.setAttribute('aria-valuenow', '0');
+    lyricLine.textContent = '♪';
+    lyricLine.classList.add('idle');
+    lyricLine.classList.remove('pop');
+
+    if (state.audioSrc !== song.audio) {
+      state.audioSrc = song.audio;
+      audio.src = song.audio;
+      if (typeof audio.load === 'function') audio.load();
+    }
+    var startAt = (typeof opts.startAt === 'number' && opts.startAt > 0) ? opts.startAt : 0;
+    try { audio.currentTime = startAt; } catch (e) {}
+    lastSaveSec = -10;
+
+    setPlaying(false);
+    saveLast(startAt);
+    syncFrame();
+    updateTimerUI();
+    if (opts.autoplay !== false) startPlay();
+    updateMediaSession();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function closePlayer() {
+    pausePlayback();
+    clearSleepTimer();
+    state.sleepMin = 0;
+    state.sleepLeft = 0;
+    state.view = 'shelf';
+    playerView.hidden = true;
+    shelfView.hidden = false;
+    updateTimerUI();
+    renderResumeBanner();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  function playRelative(dir) {
+    if (!state.song) return;
+    var q = (state.queue && state.queue.length) ? state.queue : null;
+    if (!q) {
+      q = [];
+      for (var i = 0; i < SONGS.length; i++) q.push(SONGS[i].id);
+    }
+    var idx = q.indexOf(state.song.id);
+    if (idx < 0) idx = 0;
+    var next = ((idx + dir) % q.length + q.length) % q.length;
+    openSong(q[next]);
+  }
+
+  function onEnded() {
+    if (state.view !== 'player' || !state.song) return;
+    if (state.repeat === 'one') {
+      try { audio.currentTime = 0; } catch (e) {}
+      startPlay();
+      return;
+    }
+    playRelative(1);
+  }
+
+  /* ---------- 반복 모드 / 잠자리 타이머 ---------- */
+
+  function updateRepeatUI() {
+    var one = state.repeat === 'one';
+    btnRepeat.textContent = one ? '🔂 한 곡 반복' : '🔁 전체 반복';
+    btnRepeat.setAttribute('aria-pressed', one ? 'true' : 'false');
+    btnRepeat.setAttribute('aria-label', '반복 모드: ' + (one ? '한 곡 반복' : '전체 반복') + ' — 누르면 바뀌어요');
+  }
+
+  function toggleRepeat() {
+    state.repeat = (state.repeat === 'one') ? 'all' : 'one';
+    updateRepeatUI();
+    saveLast();
+    showToast(state.repeat === 'one'
+      ? '한 곡 반복 — 이 동요를 다시 불러요'
+      : '전체 반복 — 동요를 차례로 이어 불러요');
+  }
+
+  function updateTimerUI() {
+    if (state.sleepMin > 0) {
+      btnTimer.textContent = '⏱ ' + fmtTime(state.sleepLeft);
+      btnTimer.setAttribute('aria-pressed', 'true');
+      btnTimer.setAttribute('aria-label', '잠자리 타이머 ' + state.sleepMin + '분 남음');
+    } else {
+      btnTimer.textContent = '⏱ 끔';
+      btnTimer.setAttribute('aria-pressed', 'false');
+      btnTimer.setAttribute('aria-label', '잠자리 타이머 끔 — 누르면 15분');
+    }
+  }
+
+  function clearSleepTimer() {
+    if (sleepTimerId) { clearInterval(sleepTimerId); sleepTimerId = 0; }
+  }
+
+  function setSleep(min) {
+    clearSleepTimer();
+    state.sleepMin = min;
+    state.sleepLeft = min * 60;
+    if (min > 0) {
+      sleepTimerId = setInterval(onSleepTick, 1000);
+      showToast('잠자리 타이머 ' + min + '분 — 자는 동안 노래가 멈춰요');
+    } else {
+      showToast('잠자리 타이머를 껐어요');
+    }
+    updateTimerUI();
+  }
+
+  function cycleSleep() {
+    if (state.sleepMin === 0) setSleep(15);
+    else if (state.sleepMin === 15) setSleep(30);
+    else setSleep(0);
+  }
+
+  function onSleepTick() {
+    if (state.sleepMin <= 0) return;
+    state.sleepLeft -= 1;
+    if (state.sleepLeft <= 0) {
+      clearSleepTimer();
+      state.sleepMin = 0;
+      state.sleepLeft = 0;
+      pausePlayback();
+      updateTimerUI();
+      showToast('잠자리 시간이 다 됐어요. 잘 자요 🌙');
+      return;
+    }
+    updateTimerUI();
+  }
+
+  /* ---------- 재생 막대 ---------- */
+
+  function seekToTime(t) {
+    var dur = getDuration();
+    if (t < 0) t = 0;
+    if (t > dur - 0.05) t = dur - 0.05;
+    try { audio.currentTime = t; } catch (e) {}
+    syncFrame();
+    if (state.playing) startLoop();
+  }
+
+  function seekFromPointer(ev) {
+    var rect = seekEl.getBoundingClientRect();
+    var x = (ev && typeof ev.clientX === 'number') ? ev.clientX : 0;
+    var frac = rect && rect.width > 0 ? (x - rect.left) / rect.width : 0;
+    frac = clampNum(frac, 0, 1);
+    seekToTime(frac * getDuration());
+  }
+
+  /* ---------- 떠오르는 음표·반짝이 ---------- */
+
+  var FX_ITEMS = [
+    ['♪', 6, 22, 11, -1], ['✨', 18, 16, 13, -6], ['♫', 30, 20, 9.5, -3], ['🎵', 44, 18, 12, -8],
+    ['✨', 58, 15, 14, -2], ['♪', 70, 24, 10.5, -5], ['♫', 84, 17, 12.5, -9], ['✨', 92, 20, 9, -4],
+    ['♪', 12, 14, 15, -11], ['♫', 64, 22, 13.5, -7], ['✨', 38, 13, 16, -12], ['🎵', 78, 15, 11.5, -10]
+  ];
+
+  function initEffects() {
+    for (var i = 0; i < FX_ITEMS.length; i++) {
+      var it = FX_ITEMS[i];
+      var s = document.createElement('span');
+      s.className = 'fx';
+      s.textContent = it[0];
+      s.setAttribute('aria-hidden', 'true');
+      s.style.left = it[1] + '%';
+      s.style.fontSize = it[2] + 'px';
+      s.style.animationDuration = it[3] + 's';
+      s.style.animationDelay = it[4] + 's';
+      s.style.setProperty('--sway', (i % 2 ? 16 : -14) + 'px');
+      s.style.setProperty('--o', (0.5 + (i % 3) * 0.12).toFixed(2));
+      mvEffects.appendChild(s);
+    }
+  }
+
+  /* ---------- 잠금화면 미디어 정보 (지원하는 기기에서만) ---------- */
+
+  function updateMediaSession() {
+    try {
+      if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
+      if (typeof MediaMetadata === 'function' && state.song) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: state.song.title,
+          artist: '도윤이 동요집',
+          album: '도윤이 동요집',
+          artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
+        });
+      }
+      navigator.mediaSession.setActionHandler('play', function () { startPlay(); });
+      navigator.mediaSession.setActionHandler('pause', function () { pausePlayback(); });
+      navigator.mediaSession.setActionHandler('previoustrack', function () { playRelative(-1); });
+      navigator.mediaSession.setActionHandler('nexttrack', function () { playRelative(1); });
+    } catch (e) {}
+  }
+
+  /* ---------- 단추·오디오 연결 ---------- */
+
+  btnBack.addEventListener('click', closePlayer);
+  btnPlay.addEventListener('click', togglePlay);
+  btnPrev.addEventListener('click', function () { playRelative(-1); });
+  btnNext.addEventListener('click', function () { playRelative(1); });
+  btnRepeat.addEventListener('click', toggleRepeat);
+  btnTimer.addEventListener('click', cycleSleep);
+
+  resumeBanner.addEventListener('click', function () {
+    var saved = readLast();
+    if (!saved) return;
+    var song = findSong(saved.songId);
+    if (!song) return;
+    var startAt = 0;
+    if (typeof saved.t === 'number' && saved.t > 5 && saved.t < song.duration - 4) startAt = saved.t;
+    state.repeat = (saved.repeat === 'one') ? 'one' : 'all';
+    updateRepeatUI();
+    openSong(saved.songId, { startAt: startAt });
+  });
+
+  seekEl.addEventListener('pointerdown', function (ev) {
+    state.dragging = true;
+    seekFromPointer(ev);
+  });
+  seekEl.addEventListener('pointermove', function (ev) {
+    if (state.dragging) seekFromPointer(ev);
+  });
+  seekEl.addEventListener('pointerup', function (ev) {
+    if (state.dragging) { state.dragging = false; seekFromPointer(ev); }
+  });
+  seekEl.addEventListener('pointercancel', function () { state.dragging = false; });
+  seekEl.addEventListener('click', function (ev) { seekFromPointer(ev); });
+
+  audio.addEventListener('ended', onEnded);
+
+  document.addEventListener('keydown', function (ev) {
+    if (state.view !== 'player') return;
+    var key = ev.key;
+    if (ev.target === seekEl) {
+      if (key === 'ArrowLeft' || key === 'ArrowRight') {
+        var delta = (key === 'ArrowLeft') ? -5 : 5;
+        seekToTime(audio.currentTime + delta);
+        if (ev.preventDefault) ev.preventDefault();
+      }
+      return;
+    }
+    if (key === ' ' || key === 'Spacebar' || ev.code === 'Space') {
+      if (ev.target && ev.target.tagName === 'BUTTON') return;
+      if (ev.preventDefault) ev.preventDefault();
+      togglePlay();
+    } else if (key === 'ArrowRight') {
+      playRelative(1);
+    } else if (key === 'ArrowLeft') {
+      playRelative(-1);
+    } else if (key === 'Escape') {
+      closePlayer();
+    }
+  });
+
+  window.addEventListener('resize', function () {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      resizeTimer = 0;
+      if (state.view === 'shelf') renderShelf();
+    }, 150);
+  });
+
+  /* ---------- 시작 ---------- */
+
+  function init() {
+    try {
+      var savedTab = sessionStorage.getItem(TAB_KEY);
+      if (savedTab) {
+        for (var i = 0; i < CATS.length; i++) if (CATS[i].key === savedTab) state.filter = savedTab;
+      }
+    } catch (e) {}
+    var saved = readLast();
+    if (saved && saved.repeat === 'one') state.repeat = 'one';
+
+    initSplash();
+    initEffects();
+    updateRepeatUI();
+    updateTimerUI();
+    renderShelf();
+    renderResumeBanner();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
