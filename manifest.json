@@ -1,0 +1,17 @@
+{
+  "name": "도윤이 동요집",
+  "short_name": "도윤이 동요",
+  "description": "아기 도윤이와 함께 부르는 동요 뮤비 — 표지를 누르면 노래와 그림이 흐르는 동요 뮤비가 열려요",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAE9C8",
+  "theme_color": "#F0D5A5",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
